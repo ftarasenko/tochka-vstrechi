@@ -10,6 +10,11 @@
 <meta property="og:description" content="Здесь скоро что-то начнётся. 31.12.2026.">
 <meta property="og:url" content="https://tochka-vstrechi.com/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://tochka-vstrechi.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304050c'/%3E%3Cpath d='M32 10c1.6 12.2 9.8 20.4 22 22-12.2 1.6-20.4 9.8-22 22-1.6-12.2-9.8-20.4-22-22 12.2-1.6 20.4-9.8 22-22z' fill='%23b49cff'/%3E%3C/svg%3E">
 <script>document.documentElement.classList.replace('no-js', 'js');</script>
 <link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +49,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--sky-top); -webkit-text-size-adjust: 100%; scrollbar-color: var(--sky-low) var(--sky-top); }
+html { background: var(--sky-top); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; scrollbar-color: var(--sky-low) var(--sky-top); }
 body {
   min-height: 100svh;
   color: var(--ink);
@@ -90,7 +95,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
   border-radius: 999px;
   padding: 8px 12px;
   min-width: 44px;
-  min-height: 36px;
+  min-height: 44px;
   cursor: pointer;
   transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
 }
@@ -136,8 +141,8 @@ h1 {
 .is-begun .countdown, .is-begun .remind, .is-begun .date { display: none; }
 .is-begun .begun { display: block; }
 
+.actions { margin-top: clamp(28px, 5svh, 48px); display: flex; align-items: center; justify-content: center; gap: 12px; }
 .remind {
-  margin-top: clamp(28px, 5svh, 48px);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -154,6 +159,17 @@ h1 {
 .remind:hover { border-color: var(--star); color: #fff; background: rgba(220, 230, 255, 0.07); }
 .remind:active { background: rgba(220, 230, 255, 0.12); }
 .remind svg { width: 18px; height: 18px; flex: none; }
+.share {
+  width: 52px; height: 52px; flex: none;
+  display: grid; place-items: center;
+  color: var(--star); background: transparent;
+  border: 1px solid rgba(220, 230, 255, 0.5); border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+}
+.share:hover { border-color: var(--star); background: rgba(220, 230, 255, 0.07); }
+.share:active { background: rgba(220, 230, 255, 0.12); }
+.share svg { width: 20px; height: 20px; }
 .remind-done { margin-top: 0.75rem; min-height: 1.5em; font-size: 0.9375rem; color: var(--ink-soft); }
 
 footer { display: flex; justify-content: center; padding: 24px 8px 8px; }
@@ -210,7 +226,7 @@ dialog button {
 }
 dialog button:hover { border-color: var(--ink); background: rgba(230, 234, 244, 0.06); }
 
-.no-js .countdown, .no-js .remind, .no-js .hint, .no-js .secret, .no-js .lang { display: none; }
+.no-js .countdown, .no-js .actions, .no-js .hint, .no-js .secret, .no-js .lang { display: none; }
 
 @media (max-width: 480px) {
   .label { font-size: 0.8125rem; }
@@ -223,7 +239,7 @@ dialog button:hover { border-color: var(--ink); background: rgba(230, 234, 244, 
   .anchor { height: 84px; }
   h1 { margin-top: 0; }
   .lede { margin-top: 0.4rem; }
-  .countdown, .remind { margin-top: 16px; }
+  .countdown, .actions { margin-top: 16px; }
   .date { margin-top: 0.6rem; }
   footer { padding-top: 8px; }
 }
@@ -260,10 +276,13 @@ dialog button:hover { border-color: var(--ink); background: rgba(230, 234, 244, 
     <p class="date" id="cd-date" data-i18n="date">до 31 декабря 2026</p>
     <p class="begun" data-i18n="begun">Добро пожаловать.</p>
 
+    <div class="actions">
     <button type="button" class="remind" id="remind">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
       <span data-i18n="remind">Напомнить мне</span>
     </button>
+    <button type="button" class="share" id="share" data-i18n-label="share" aria-label="Поделиться"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6A2.5 2.5 0 0 0 17.5 10H16"/></svg></button>
+    </div>
     <p class="remind-done" id="remind-done" aria-live="polite"></p>
   </main>
 
@@ -306,6 +325,10 @@ const T = {
     begun: 'Добро пожаловать.',
     remind: 'Напомнить мне',
     remindDone: 'Файл для календаря скачан. Открой его, чтобы добавить событие.',
+    remindOpened: 'Календарь открылся в новой вкладке.',
+    share: 'Поделиться',
+    shareText: 'Здесь скоро что-то начнётся.',
+    copied: 'Ссылка скопирована.',
     hint: 'Нажми на небо и\u00a0оставь свою звезду у\u00a0точки встречи.',
     hintLit: 'Твоя звезда уже здесь. Можно ещё.',
     secret: 'Тайная звезда',
@@ -326,6 +349,10 @@ const T = {
     begun: 'Welcome.',
     remind: 'Remind me',
     remindDone: 'Calendar file downloaded. Open it to add the event.',
+    remindOpened: 'Your calendar opened in a new tab.',
+    share: 'Share',
+    shareText: 'Something is about to begin here.',
+    copied: 'Link copied.',
     hint: 'Tap the sky to leave your star at the meeting point.',
     hintLit: 'Your star is here now. Add another.',
     secret: 'Secret star',
@@ -402,6 +429,14 @@ $('remind').addEventListener('click', () => {
   const t = T[lang];
   const f = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
   const end = new Date(target.getTime() + 60 * 60 * 1000);
+  if (/Android/i.test(navigator.userAgent)) {
+    const g = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent(t.icsTitle) + '&dates=' + f(target) + '/' + f(end)
+      + '&details=' + encodeURIComponent(t.icsDesc);
+    window.open(g, '_blank', 'noopener');
+    $('remind-done').textContent = t.remindOpened;
+    return;
+  }
   const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tochka-vstrechi.com//teaser//RU', 'CALSCALE:GREGORIAN',
@@ -417,6 +452,18 @@ $('remind').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   $('remind-done').textContent = t.remindDone;
+});
+
+/* ---------- Share ---------- */
+$('share').addEventListener('click', async () => {
+  const t = T[lang];
+  const url = 'https://tochka-vstrechi.com/';
+  if (navigator.share) {
+    try { await navigator.share({ title: t.docTitle, text: t.shareText, url }); } catch (e) {}
+    return;
+  }
+  try { await navigator.clipboard.writeText(url); $('remind-done').textContent = t.copied; }
+  catch (e) { $('remind-done').textContent = url; }
 });
 
 /* ---------- Hidden birthday note ---------- */
@@ -542,7 +589,12 @@ function draw(now) {
   }
 }
 
-function frame(now) { draw(now); requestAnimationFrame(frame); }
+let last = 0;
+function frame(now) {
+  // After the intro, 30 fps is plenty for twinkling and saves phone batteries.
+  if (now - t0 < 3200 || now - last >= 32) { last = now; draw(now); }
+  requestAnimationFrame(frame);
+}
 
 function addStar(x, y) {
   const s = { x, y, born: performance.now() - t0 };
@@ -550,6 +602,7 @@ function addStar(x, y) {
   if (userStars.length > 24) userStars.shift();
   store.set('tv-stars', JSON.stringify(userStars.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) }))));
   starsLeft = userStars.length;
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
   const h = $('hint'); h.textContent = T[lang].hintLit; h.classList.add('lit');
   if (reduce) draw(1e9);
 }
