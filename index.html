@@ -540,7 +540,7 @@ function draw(now) {
   const t = now - t0;
   const py = P.y - scrollY;
   ctx.clearRect(0, 0, W, H);
-  tilt.x += (tiltT.x - tilt.x) * 0.12; tilt.y += (tiltT.y - tilt.y) * 0.12;
+  tilt.x += (tiltT.x - tilt.x) * 0.3; tilt.y += (tiltT.y - tilt.y) * 0.3;
   const fade = reduce ? 1 : easeOut(t / 1400);
   for (const s of field) {
     const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t / 1000 * s.sp + s.ph);
@@ -604,43 +604,49 @@ function spawnMeteor(t) {
 }
 
 /* ---------- Phone sensors: tilt moves the sky, a shake sends a shooting star ---------- */
-let tilt = { x: 0, y: 0 }, tiltT = { x: 0, y: 0 }, base = null, lastShake = 0, sensorsAsked = false;
+let tilt = { x: 0, y: 0 }, tiltT = { x: 0, y: 0 }, ang = { x: 0, y: 0 }, lastMotion = 0, lastShake = 0, sensorsAsked = false;
 // Open the site with ?debug to see what the phone reports (sensors, vibration).
-const DBG = /[?&]debug\b/.test(location.search) ? { o: 0, m: 0, acc: 0, beta: '-', gamma: '-', vib: '-', perm: '-' } : null;
-function onOrient(e) {
-  if (DBG) { DBG.o++; DBG.beta = e.beta; DBG.gamma = e.gamma; }
-  if (e.beta == null || e.gamma == null) return;
-  const a = (screen.orientation ? screen.orientation.angle : window.orientation) || 0;
-  let x = e.gamma, y = e.beta;
-  if (a === 90) { x = e.beta; y = -e.gamma; } else if (a === 270 || a === -90) { x = -e.beta; y = e.gamma; }
-  // The rest position follows slowly, so any way of holding the phone feels neutral.
-  if (!base) base = { x, y };
-  base.x += (x - base.x) * 0.003; base.y += (y - base.y) * 0.003;
-  const c = v => Math.max(-1, Math.min(1, v / 22));
-  tiltT.x = c(x - base.x); tiltT.y = c(y - base.y);
-}
+const DBG = /[?&]debug\b/.test(location.search) ? { m: 0, rot: 0, acc: 0, vib: '-', perm: '-' } : null;
+// The sky follows the gyroscope's rotation speed rather than tilt angles: angles misbehave
+// when the phone is held upright (gimbal lock), while rotation speed tracks real movement in
+// any pose. Stars stay put in the world as the phone turns, then ease back to centre.
 function onMotion(e) {
-  const m = e.acceleration;
-  if (DBG) { DBG.m++; if (m && m.x != null) DBG.acc = Math.max(DBG.acc, Math.hypot(m.x, m.y, m.z)); }
-  if (!m || m.x == null) return;
   const now = performance.now();
-  if (Math.hypot(m.x, m.y, m.z) > 8 && now - lastShake > 1500) {
+  const dt = lastMotion ? Math.min((now - lastMotion) / 1000, 0.1) : 0;
+  lastMotion = now;
+  const r = e.rotationRate;
+  if (DBG) DBG.m++;
+  if (r && r.beta != null && r.gamma != null && dt > 0) {
+    if (DBG) DBG.rot++;
+    // Rotation about the device's x and y axes (deg/s), turned into screen axes.
+    const a = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) * Math.PI / 180;
+    const rx = Math.cos(a) * r.beta - Math.sin(a) * r.gamma;
+    const ry = Math.sin(a) * r.beta + Math.cos(a) * r.gamma;
+    const leak = Math.exp(-dt / 2.5);
+    ang.x = (ang.x + rx * dt) * leak;
+    ang.y = (ang.y + ry * dt) * leak;
+    const c = v => Math.max(-1, Math.min(1, v / 20));
+    // Turning right moves the view right, so the far stars slide left; tipping the top
+    // towards you looks down, so they slide up.
+    tiltT.x = -c(ang.y); tiltT.y = -c(ang.x);
+  }
+  const m = e.acceleration;
+  if (!m || m.x == null) return;
+  const g = Math.hypot(m.x, m.y, m.z);
+  if (DBG) DBG.acc = Math.max(DBG.acc, g);
+  if (g > 8 && now - lastShake > 1500) {
     lastShake = now; spawnMeteor(now - t0);
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
   }
 }
-function listenSensors() {
-  addEventListener('deviceorientation', onOrient);
-  addEventListener('devicemotion', onMotion);
-}
+function listenSensors() { addEventListener('devicemotion', onMotion); }
 // iPhone asks for permission, which must come from a tap.
 function askSensors() {
   if (sensorsAsked || reduce) return;
   sensorsAsked = true;
-  const O = window.DeviceOrientationEvent, M = window.DeviceMotionEvent;
-  if (O && typeof O.requestPermission === 'function') {
-    O.requestPermission().then(r => { if (DBG) DBG.perm = r; }).catch(e => { if (DBG) DBG.perm = 'error ' + e.name; });
-    if (M && typeof M.requestPermission === 'function') M.requestPermission().catch(() => {});
+  const M = window.DeviceMotionEvent;
+  if (M && typeof M.requestPermission === 'function') {
+    M.requestPermission().then(r => { if (DBG) DBG.perm = r; }).catch(e => { if (DBG) DBG.perm = 'error ' + e.name; });
   }
 }
 // Listen right away (Android); on iPhone events only arrive after the permission above.
@@ -660,10 +666,9 @@ if (DBG) {
       navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''),
       'secure: ' + isSecureContext + '   reduced motion: ' + reduce,
       'vibrate API: ' + (typeof navigator.vibrate) + '   last result: ' + DBG.vib,
-      'orientation permission API: ' + (window.DeviceOrientationEvent ? typeof DeviceOrientationEvent.requestPermission : 'none') + '   asked: ' + sensorsAsked + '   result: ' + DBG.perm,
-      'orientation events: ' + DBG.o + '   beta ' + fmt(DBG.beta) + '   gamma ' + fmt(DBG.gamma),
-      'motion events: ' + DBG.m + '   max shake ' + fmt(DBG.acc) + ' (needs > 8)',
-      'tilt: ' + fmt(tiltT.x) + ', ' + fmt(tiltT.y),
+      'motion permission API: ' + (window.DeviceMotionEvent ? typeof DeviceMotionEvent.requestPermission : 'none') + '   asked: ' + sensorsAsked + '   result: ' + DBG.perm,
+      'motion events: ' + DBG.m + '   with gyro: ' + DBG.rot + '   max shake ' + fmt(DBG.acc) + ' (needs > 8)',
+      'turned: ' + fmt(ang.y) + '° right, ' + fmt(ang.x) + '° top-towards   sky: ' + fmt(tiltT.x) + ', ' + fmt(tiltT.y),
     ].join('\n');
   }, 250);
 }
