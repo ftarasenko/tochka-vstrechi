@@ -459,11 +459,20 @@ $('share').addEventListener('click', async () => {
   const t = T[lang];
   const url = 'https://tochka-vstrechi.com/';
   if (navigator.share) {
-    try { await navigator.share({ title: t.docTitle, text: t.shareText, url }); } catch (e) {}
-    return;
+    try { await navigator.share({ title: t.docTitle, text: t.shareText, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(url); $('remind-done').textContent = t.copied; }
-  catch (e) { $('remind-done').textContent = url; }
+  // No share sheet (or it refused): copy the link instead.
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  $('remind-done').textContent = ok ? t.copied : url;
 });
 
 /* ---------- Hidden birthday note ---------- */
@@ -500,7 +509,7 @@ function layout() {
   const n = Math.min(360, Math.round(W * H / 4200));
   for (let i = 0; i < n; i++) {
     const big = rnd() < 0.08;
-    field.push({ x: rnd() * W, y: rnd() * H, r: big ? 1 + rnd() * 0.9 : 0.35 + rnd() * 0.7,
+    field.push({ x: rnd() * (W + 40) - 20, y: rnd() * (H + 40) - 20, r: big ? 1 + rnd() * 0.9 : 0.35 + rnd() * 0.7,
       a: 0.35 + rnd() * 0.55, ph: rnd() * Math.PI * 2, sp: 0.4 + rnd() * 1.4, tint: rnd() < 0.18 });
   }
   const R = Math.min(r.height * 0.95, W * 0.36, 300);
@@ -531,11 +540,14 @@ function draw(now) {
   const t = now - t0;
   const py = P.y - scrollY;
   ctx.clearRect(0, 0, W, H);
+  tilt.x += (tiltT.x - tilt.x) * 0.12; tilt.y += (tiltT.y - tilt.y) * 0.12;
   const fade = reduce ? 1 : easeOut(t / 1400);
   for (const s of field) {
     const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t / 1000 * s.sp + s.ph);
     ctx.globalAlpha = s.a * tw * fade;
-    dot(s.x, s.y, s.r, s.tint ? '#b9c6ff' : '#dce6ff');
+    // Tilting the phone shifts the far sky; bigger (nearer) stars move more.
+    const d = 6 + s.r * 9;
+    dot(s.x + tilt.x * d, s.y + tilt.y * d, s.r, s.tint ? '#b9c6ff' : '#dce6ff');
   }
   ctx.globalAlpha = 1;
 
@@ -572,9 +584,7 @@ function draw(now) {
   ctx.globalAlpha = 1;
 
   if (!reduce) {
-    if (!meteor && t > 6000 && Math.random() < 0.0016) {
-      meteor = { x: Math.random() * W * 0.7 + W * 0.2, y: Math.random() * H * 0.25, born: t };
-    }
+    if (!meteor && t > 6000 && Math.random() < 0.0016) spawnMeteor(t);
     if (meteor) {
       const a = (t - meteor.born) / 900;
       if (a > 1) meteor = null;
@@ -589,6 +599,49 @@ function draw(now) {
   }
 }
 
+function spawnMeteor(t) {
+  meteor = { x: Math.random() * W * 0.7 + W * 0.2, y: Math.random() * H * 0.25, born: t };
+}
+
+/* ---------- Phone sensors: tilt moves the sky, a shake sends a shooting star ---------- */
+let tilt = { x: 0, y: 0 }, tiltT = { x: 0, y: 0 }, base = null, lastShake = 0, sensorsAsked = false;
+function onOrient(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const a = (screen.orientation ? screen.orientation.angle : window.orientation) || 0;
+  let x = e.gamma, y = e.beta;
+  if (a === 90) { x = e.beta; y = -e.gamma; } else if (a === 270 || a === -90) { x = -e.beta; y = e.gamma; }
+  // The rest position follows slowly, so any way of holding the phone feels neutral.
+  if (!base) base = { x, y };
+  base.x += (x - base.x) * 0.01; base.y += (y - base.y) * 0.01;
+  const c = v => Math.max(-1, Math.min(1, v / 18));
+  tiltT.x = c(x - base.x); tiltT.y = c(y - base.y);
+}
+function onMotion(e) {
+  const m = e.acceleration;
+  if (!m || m.x == null) return;
+  const now = performance.now();
+  if (Math.hypot(m.x, m.y, m.z) > 15 && now - lastShake > 1500) {
+    lastShake = now; spawnMeteor(now - t0);
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+  }
+}
+function listenSensors() {
+  addEventListener('deviceorientation', onOrient);
+  addEventListener('devicemotion', onMotion);
+}
+// iPhone asks for permission, which must come from a tap.
+function askSensors() {
+  if (sensorsAsked || reduce) return;
+  sensorsAsked = true;
+  const O = window.DeviceOrientationEvent, M = window.DeviceMotionEvent;
+  if (O && typeof O.requestPermission === 'function') {
+    O.requestPermission().catch(() => {});
+    if (M && typeof M.requestPermission === 'function') M.requestPermission().catch(() => {});
+  }
+}
+// Listen right away (Android); on iPhone events only arrive after the permission above.
+if (!reduce) listenSensors();
+
 let last = 0;
 function frame(now) {
   // After the intro, 30 fps is plenty for twinkling and saves phone batteries.
@@ -602,11 +655,11 @@ function addStar(x, y) {
   if (userStars.length > 24) userStars.shift();
   store.set('tv-stars', JSON.stringify(userStars.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) }))));
   starsLeft = userStars.length;
-  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
   const h = $('hint'); h.textContent = T[lang].hintLit; h.classList.add('lit');
   if (reduce) draw(1e9);
 }
-canvas.addEventListener('click', e => addStar(e.clientX / W, e.clientY / H));
+canvas.addEventListener('click', e => { askSensors(); addStar(e.clientX / W, e.clientY / H); });
 $('hint').addEventListener('click', () => {
   const left = Math.random() < 0.5;
   addStar(left ? 0.06 + Math.random() * 0.22 : 0.72 + Math.random() * 0.22, 0.12 + Math.random() * 0.76);
