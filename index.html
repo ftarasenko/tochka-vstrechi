@@ -509,7 +509,7 @@ function layout() {
   const n = Math.min(360, Math.round(W * H / 4200));
   for (let i = 0; i < n; i++) {
     const big = rnd() < 0.08;
-    field.push({ x: rnd() * (W + 40) - 20, y: rnd() * (H + 40) - 20, r: big ? 1 + rnd() * 0.9 : 0.35 + rnd() * 0.7,
+    field.push({ x: rnd() * (W + 100) - 50, y: rnd() * (H + 100) - 50, r: big ? 1 + rnd() * 0.9 : 0.35 + rnd() * 0.7,
       a: 0.35 + rnd() * 0.55, ph: rnd() * Math.PI * 2, sp: 0.4 + rnd() * 1.4, tint: rnd() < 0.18 });
   }
   const R = Math.min(r.height * 0.95, W * 0.36, 300);
@@ -546,7 +546,7 @@ function draw(now) {
     const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t / 1000 * s.sp + s.ph);
     ctx.globalAlpha = s.a * tw * fade;
     // Tilting the phone shifts the far sky; bigger (nearer) stars move more.
-    const d = 6 + s.r * 9;
+    const d = 12 + s.r * 18;
     dot(s.x + tilt.x * d, s.y + tilt.y * d, s.r, s.tint ? '#b9c6ff' : '#dce6ff');
   }
   ctx.globalAlpha = 1;
@@ -615,8 +615,8 @@ function onOrient(e) {
   if (a === 90) { x = e.beta; y = -e.gamma; } else if (a === 270 || a === -90) { x = -e.beta; y = e.gamma; }
   // The rest position follows slowly, so any way of holding the phone feels neutral.
   if (!base) base = { x, y };
-  base.x += (x - base.x) * 0.01; base.y += (y - base.y) * 0.01;
-  const c = v => Math.max(-1, Math.min(1, v / 18));
+  base.x += (x - base.x) * 0.003; base.y += (y - base.y) * 0.003;
+  const c = v => Math.max(-1, Math.min(1, v / 22));
   tiltT.x = c(x - base.x); tiltT.y = c(y - base.y);
 }
 function onMotion(e) {
@@ -624,7 +624,7 @@ function onMotion(e) {
   if (DBG) { DBG.m++; if (m && m.x != null) DBG.acc = Math.max(DBG.acc, Math.hypot(m.x, m.y, m.z)); }
   if (!m || m.x == null) return;
   const now = performance.now();
-  if (Math.hypot(m.x, m.y, m.z) > 15 && now - lastShake > 1500) {
+  if (Math.hypot(m.x, m.y, m.z) > 8 && now - lastShake > 1500) {
     lastShake = now; spawnMeteor(now - t0);
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
   }
@@ -662,7 +662,7 @@ if (DBG) {
       'vibrate API: ' + (typeof navigator.vibrate) + '   last result: ' + DBG.vib,
       'orientation permission API: ' + (window.DeviceOrientationEvent ? typeof DeviceOrientationEvent.requestPermission : 'none') + '   asked: ' + sensorsAsked + '   result: ' + DBG.perm,
       'orientation events: ' + DBG.o + '   beta ' + fmt(DBG.beta) + '   gamma ' + fmt(DBG.gamma),
-      'motion events: ' + DBG.m + '   max shake ' + fmt(DBG.acc) + ' (needs > 15)',
+      'motion events: ' + DBG.m + '   max shake ' + fmt(DBG.acc) + ' (needs > 8)',
       'tilt: ' + fmt(tiltT.x) + ', ' + fmt(tiltT.y),
     ].join('\n');
   }, 250);
