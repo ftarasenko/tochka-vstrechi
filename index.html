@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Точка встречи</title>
+<meta name="description" content="Здесь скоро что-то начнётся. 31.12.2026.">
+<meta name="theme-color" content="#04050c">
+<meta property="og:title" content="Точка встречи">
+<meta property="og:description" content="Здесь скоро что-то начнётся. 31.12.2026.">
+<meta property="og:url" content="https://tochka-vstrechi.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304050c'/%3E%3Cpath d='M32 10c1.6 12.2 9.8 20.4 22 22-12.2 1.6-20.4 9.8-22 22-1.6-12.2-9.8-20.4-22-22 12.2-1.6 20.4-9.8 22-22z' fill='%23b49cff'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url(assets/fonts/unbounded-cyrillic.woff2) format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url(assets/fonts/unbounded-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url(assets/fonts/onest-cyrillic.woff2) format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url(assets/fonts/onest-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --sky-top: #04050c;
+  --sky-mid: #090b1a;
+  --sky-low: #110f25;
+  --horizon: #3a2d6b;
+  --ink: #e6eaf4;
+  --ink-soft: #959eb9;
+  --star: #dce6ff;
+  --accent: #b49cff;
+  --meet: #9b7dff;
+  --line: rgba(200, 214, 255, 0.3);
+  --display: "Unbounded", "Arial Black", sans-serif;
+  --body: "Onest", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--sky-top); -webkit-text-size-adjust: 100%; scrollbar-color: var(--sky-low) var(--sky-top); }
+body {
+  min-height: 100svh;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  background:
+    radial-gradient(140% 90% at 50% 35%, transparent 45%, rgba(0, 0, 0, 0.6) 100%),
+    radial-gradient(130% 32% at 50% 108%, color-mix(in oklab, var(--horizon) 55%, transparent) 0%, transparent 75%),
+    radial-gradient(120% 55% at 50% 112%, color-mix(in oklab, #1b2a52 45%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-low) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+::selection { background: var(--meet); color: var(--sky-top); }
+
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#sky { z-index: 0; position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }
+
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.page a, .page button { pointer-events: auto; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 8px 0; }
+.domain { font-weight: 500; font-size: 0.9375rem; color: var(--ink-soft); letter-spacing: 0.01em; }
+
+.lang { display: flex; border: 1px solid rgba(149, 158, 185, 0.35); border-radius: 999px; padding: 3px; }
+.lang button {
+  font: 500 0.8125rem/1 var(--body);
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  min-width: 44px;
+  min-height: 36px;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--sky-top); }
+.lang button:not([aria-pressed="true"]):hover { color: var(--ink); }
+
+main { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.anchor { height: clamp(130px, 30svh, 300px); width: 1px; flex: none; }
+
+h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 8.4vw, 5.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  margin-top: clamp(8px, 2svh, 24px);
+}
+.lede { margin-top: 0.9rem; font-size: clamp(1.0625rem, 2.1vw, 1.3125rem); color: var(--ink-soft); text-wrap: balance; max-width: 34ch; }
+
+.countdown {
+  margin-top: clamp(28px, 5svh, 52px);
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  column-gap: clamp(14px, 4.5vw, 56px);
+}
+.unit { display: flex; flex-direction: column; align-items: center; }
+.num {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(2.1rem, 8.6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.15ch;
+}
+.unit:first-child .num { color: var(--accent); }
+.label { margin-top: 0.55rem; font-size: 0.875rem; color: var(--ink-soft); letter-spacing: 0.02em; }
+
+.begun { display: none; margin-top: clamp(28px, 5svh, 52px); font-family: var(--display); font-size: clamp(1.5rem, 4vw, 2.5rem); color: var(--accent); }
+.date { margin-top: 1.1rem; font-size: 0.9375rem; color: var(--ink-soft); letter-spacing: 0.02em; }
+.is-begun .countdown, .is-begun .remind, .is-begun .date { display: none; }
+.is-begun .begun { display: block; }
+
+.remind {
+  margin-top: clamp(28px, 5svh, 48px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 1rem/1 var(--body);
+  color: var(--star);
+  background: transparent;
+  border: 1px solid rgba(220, 230, 255, 0.5);
+  border-radius: 999px;
+  padding: 16px 26px;
+  min-height: 52px;
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.remind:hover { border-color: var(--star); color: #fff; background: rgba(220, 230, 255, 0.07); }
+.remind:active { background: rgba(220, 230, 255, 0.12); }
+.remind svg { width: 18px; height: 18px; flex: none; }
+.remind-done { margin-top: 0.75rem; min-height: 1.5em; font-size: 0.9375rem; color: var(--ink-soft); }
+
+footer { display: flex; justify-content: center; padding: 24px 8px 8px; }
+.hint { font: 400 0.9375rem/1.5 var(--body); color: var(--ink-soft); background: none; border: 0; border-radius: 12px; padding: 8px 12px; min-height: 44px; cursor: pointer; text-align: center; max-width: 40ch; text-wrap: balance; transition: color 0.4s var(--ease-out); }
+.hint:hover { color: var(--ink); }
+.hint.lit { color: var(--meet); }
+
+.secret {
+  position: fixed;
+  z-index: 2;
+  right: max(14px, calc(env(safe-area-inset-right) + 8vw));
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 14svh));
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  background: none; border: 0; border-radius: 50%;
+  cursor: pointer;
+  color: var(--meet);
+  animation: breathe 5.5s ease-in-out infinite;
+}
+.secret svg { width: 14px; height: 14px; transition: transform 0.5s var(--ease-out); }
+.secret:hover svg, .secret:focus-visible svg { transform: scale(1.6) rotate(45deg); }
+@keyframes breathe { 0%, 100% { opacity: 0.32; } 50% { opacity: 0.85; } }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+dialog {
+  margin: auto;
+  width: min(460px, calc(100vw - 32px));
+  border: 0;
+  padding: clamp(16px, 4vw, 24px);
+  color: var(--ink);
+  background: transparent;
+  text-align: center;
+}
+dialog::backdrop { background: radial-gradient(70% 50% at 50% 50%, rgba(4, 5, 14, 0.95), rgba(4, 5, 14, 0.86)); backdrop-filter: blur(4px); }
+dialog[open] { animation: rise 0.7s var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+dialog .spark { width: 30px; height: 30px; color: var(--meet); margin: 0 auto 18px; display: block; }
+dialog h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.5rem, 5.4vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+dialog p { margin-top: 1rem; color: var(--ink-soft); text-wrap: pretty; }
+dialog .from { margin-top: 1.25rem; color: var(--accent); }
+dialog .from:empty { display: none; }
+dialog button {
+  margin-top: 1.75rem;
+  font: 500 0.9375rem/1 var(--body);
+  color: var(--ink);
+  background: none;
+  border: 1px solid rgba(149, 158, 185, 0.45);
+  border-radius: 999px;
+  padding: 13px 24px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+}
+dialog button:hover { border-color: var(--ink); background: rgba(230, 234, 244, 0.06); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .label { font-size: 0.8125rem; }
+  .secret { right: 10px; }
+}
+@media (max-height: 640px) {
+  .anchor { height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .secret { animation: none; opacity: 0.6; }
+  dialog[open] { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="page">
+  <header>
+    <span class="domain">tochka-vstrechi.com</span>
+    <div class="lang" role="group" aria-label="Язык / Language">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="anchor" id="anchor" aria-hidden="true"></div>
+    <h1 data-i18n="title">Точка встречи</h1>
+    <p class="lede" data-i18n="lede">Здесь скоро что-то начнётся.</p>
+
+    <div class="countdown" id="countdown" aria-describedby="cd-date">
+      <div class="unit"><span class="num" id="d">00</span><span class="label" id="ld">дней</span></div>
+      <div class="unit"><span class="num" id="h">00</span><span class="label" id="lh">часов</span></div>
+      <div class="unit"><span class="num" id="m">00</span><span class="label" id="lm">минут</span></div>
+      <div class="unit"><span class="num" id="s">00</span><span class="label" id="ls">секунд</span></div>
+    </div>
+    <p class="date" id="cd-date" data-i18n="date">до 31 декабря 2026</p>
+    <p class="begun" data-i18n="begun">Добро пожаловать.</p>
+
+    <button type="button" class="remind" id="remind">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      <span data-i18n="remind">Напомнить мне</span>
+    </button>
+    <p class="remind-done" id="remind-done" aria-live="polite"></p>
+    <noscript><p class="lede">31.12.2026</p></noscript>
+  </main>
+
+  <footer>
+    <button type="button" class="hint" id="hint" data-i18n="hint">Нажми на небо и&nbsp;оставь свою звезду у&nbsp;точки встречи.</button>
+  </footer>
+</div>
+
+<button type="button" class="secret" id="secret" data-i18n-label="secret" aria-label="Тайная звезда">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.7 5.6 5.4 10.3 11 11-5.6.7-10.3 5.4-11 11-.7-5.6-5.4-10.3-11-11 5.6-.7 10.3-5.4 11-11z" fill="currentColor"/></svg>
+</button>
+
+<dialog id="note" aria-labelledby="note-title">
+  <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.7 5.6 5.4 10.3 11 11-5.6.7-10.3 5.4-11 11-.7-5.6-5.4-10.3-11-11 5.6-.7 10.3-5.4 11-11z" fill="currentColor"/></svg>
+  <h2 id="note-title">С днём рождения!</h2>
+  <p id="note-body"></p>
+  <p class="from" id="note-from"></p>
+  <button type="button" id="note-close" data-i18n="close">Закрыть</button>
+</dialog>
+
+<script>
+/* ---------- Settings: change these ---------- */
+const CONFIG = {
+  // When it begins, in each visitor's own local time. Month is 1-12.
+  // PLACEHOLDER: hour/minute are not confirmed yet (00:00 for now). The page never shows the time.
+  start: { year: 2026, month: 12, day: 31, hour: 0, minute: 0 },
+  // For the hidden birthday note. Leave '' to skip.
+  name: { ru: '', en: '' },  // e.g. { ru: 'Маша', en: 'Masha' }
+  from: { ru: '', en: '' },  // e.g. { ru: '— от дяди Феди', en: '— from Uncle Fedya' }
+};
+/* -------------------------------------------- */
+
+const T = {
+  ru: {
+    docTitle: 'Точка встречи',
+    title: 'Точка встречи',
+    lede: 'Здесь скоро что-то начнётся.',
+    ledeBegun: 'Здесь началось что-то новое.',
+    date: 'до 31 декабря 2026',
+    begun: 'Добро пожаловать.',
+    remind: 'Напомнить мне',
+    remindDone: 'Файл для календаря скачан. Открой его, чтобы добавить событие.',
+    hint: 'Нажми на небо и\u00a0оставь свою звезду у\u00a0точки встречи.',
+    hintLit: 'Твоя звезда уже здесь. Можно ещё.',
+    secret: 'Тайная звезда',
+    close: 'Закрыть',
+    noteTitle: n => n ? `С днём рождения, ${n}!` : 'С днём рождения!',
+    noteBody: 'Этот адрес в\u00a0интернете теперь твой. Пока здесь только небо и\u00a0одна звезда, а\u00a0всё остальное придумаешь ты. Пусть отсюда начнётся что-то большое.',
+    units: [['день', 'дня', 'дней'], ['час', 'часа', 'часов'], ['минута', 'минуты', 'минут'], ['секунда', 'секунды', 'секунд']],
+    icsTitle: 'Точка встречи: начинается',
+    icsDesc: 'Здесь начнётся что-то новое: https://tochka-vstrechi.com',
+  },
+  en: {
+    docTitle: 'Meeting Point',
+    title: 'Meeting Point',
+    lede: 'Something is about to begin here.',
+    ledeBegun: 'Something new has begun here.',
+    date: 'until 31 December 2026',
+    begun: 'Welcome.',
+    remind: 'Remind me',
+    remindDone: 'Calendar file downloaded. Open it to add the event.',
+    hint: 'Tap the sky to leave your star at the meeting point.',
+    hintLit: 'Your star is here now. Add another.',
+    secret: 'Secret star',
+    close: 'Close',
+    noteTitle: n => n ? `Happy birthday, ${n}!` : 'Happy birthday!',
+    noteBody: 'This place on the internet is yours now. For now it holds only the sky and one star; everything else is yours to invent. May something big begin here.',
+    units: [['day', 'days'], ['hour', 'hours'], ['minute', 'minutes'], ['second', 'seconds']],
+    icsTitle: 'Meeting Point: it begins',
+    icsDesc: 'Something new begins here: https://tochka-vstrechi.com',
+  },
+};
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+
+const C = CONFIG.start;
+const target = new Date(C.year, C.month - 1, C.day, C.hour, C.minute, 0);
+const $ = id => document.getElementById(id);
+let lang = store.get('tv-lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+if (!T[lang]) lang = 'ru';
+let starsLeft = 0;
+
+function plural(n, forms) {
+  if (forms.length === 2) return n === 1 ? forms[0] : forms[1];
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return forms[0];
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return forms[1];
+  return forms[2];
+}
+
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.docTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', t[el.dataset.i18nLabel]));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  if (starsLeft > 0) { $('hint').textContent = t.hintLit; }
+  $('note-title').textContent = t.noteTitle(CONFIG.name[lang]);
+  $('note-body').textContent = t.noteBody;
+  $('note-from').textContent = CONFIG.from[lang] || '';
+  $('remind-done').textContent = '';
+  tick();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; store.set('tv-lang', lang); applyLang();
+}));
+
+/* ---------- Countdown ---------- */
+const pad = n => String(n).padStart(2, '0');
+function tick() {
+  const ms = target - Date.now();
+  if (ms <= 0) {
+    document.body.classList.add('is-begun');
+    const l = document.querySelector('.lede'); l.dataset.i18n = 'ledeBegun'; l.textContent = T[lang].ledeBegun;
+    return false;
+  }
+  const s = Math.floor(ms / 1000);
+  const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+  ['d', 'h', 'm', 's'].forEach((id, i) => {
+    const txt = i === 0 ? String(v[i]) : pad(v[i]);
+    if ($(id).textContent !== txt) $(id).textContent = txt;
+    $('l' + id).textContent = plural(v[i], T[lang].units[i]);
+  });
+  return true;
+}
+(function loop() { if (tick()) setTimeout(loop, 1000 - (Date.now() % 1000) + 5); })();
+
+/* ---------- Calendar reminder (.ics, floating local time) ---------- */
+$('remind').addEventListener('click', () => {
+  const t = T[lang];
+  const f = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const end = new Date(target.getTime() + 60 * 60 * 1000);
+  const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tochka-vstrechi.com//teaser//RU', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT', `UID:start-${f(target)}@tochka-vstrechi.com`, `DTSTAMP:${now}`,
+    `DTSTART:${f(target)}`, `DTEND:${f(end)}`, `SUMMARY:${t.icsTitle}`, `DESCRIPTION:${t.icsDesc}`,
+    'URL:https://tochka-vstrechi.com',
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${t.icsTitle}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'tochka-vstrechi.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  $('remind-done').textContent = t.remindDone;
+});
+
+/* ---------- Hidden birthday note ---------- */
+const note = $('note');
+$('secret').addEventListener('click', () => note.showModal());
+$('note-close').addEventListener('click', () => note.close());
+note.addEventListener('click', e => { if (e.target === note) note.close(); });
+
+/* ---------- Sky ---------- */
+const canvas = $('sky');
+const ctx = canvas.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, dpr = 1, P = { x: 0, y: 0 }, field = [], cons = [], userStars = [], meteor = null;
+const t0 = performance.now();
+const ANG = [-18, 14, 44, 76, 106, 136, 166, 198];
+const RAD = [0.96, 0.7, 1.08, 0.6, 1.02, 0.78, 1.12, 0.9];
+const easeOut = x => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 4);
+
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+try { userStars = JSON.parse(store.get('tv-stars') || '[]').slice(-24).map(s => ({ ...s, born: -1e9 })); } catch (e) { userStars = []; }
+starsLeft = userStars.length;
+
+function layout() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const r = $('anchor').getBoundingClientRect();
+  P = { x: W / 2, y: r.top + r.height * 0.58 + scrollY };
+  seed = 7;
+  field = [];
+  const n = Math.min(360, Math.round(W * H / 4200));
+  for (let i = 0; i < n; i++) {
+    const big = rnd() < 0.08;
+    field.push({ x: rnd() * W, y: rnd() * H, r: big ? 1 + rnd() * 0.9 : 0.35 + rnd() * 0.7,
+      a: 0.35 + rnd() * 0.55, ph: rnd() * Math.PI * 2, sp: 0.4 + rnd() * 1.4, gold: rnd() < 0.18 });
+  }
+  const R = Math.min(r.height * 0.95, W * 0.36, 300);
+  const rx = W > 700 ? 1.7 : 1.05;
+  const top = document.querySelector('header').getBoundingClientRect().bottom + scrollY + 18;
+  const ry = Math.min(1, (P.y - top) / (R * 1.12));
+  cons = ANG.map((a, i) => {
+    const rad = a * Math.PI / 180;
+    return { x: P.x + Math.cos(rad) * R * RAD[i] * rx, y: P.y - Math.sin(rad) * R * RAD[i] * (a > 0 ? ry : 1), r: [2.4, 1.4, 2.0, 1.2, 2.8, 1.6, 2.2, 1.3][i], delay: 350 + i * 210 };
+  });
+  if (reduce) draw(1e9);
+}
+
+function glow(x, y, r, color, alpha) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color.replace('A', alpha));
+  g.addColorStop(1, color.replace('A', 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+function dot(x, y, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function line(x1, y1, x2, y2, k, color) {
+  if (k <= 0) return;
+  ctx.strokeStyle = color; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k); ctx.stroke();
+}
+
+function draw(now) {
+  const t = now - t0;
+  const py = P.y - scrollY;
+  ctx.clearRect(0, 0, W, H);
+  const fade = reduce ? 1 : easeOut(t / 1400);
+  for (const s of field) {
+    const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t / 1000 * s.sp + s.ph);
+    ctx.globalAlpha = s.a * tw * fade;
+    dot(s.x, s.y, s.r, s.gold ? '#b9c6ff' : '#dce6ff');
+  }
+  ctx.globalAlpha = 1;
+
+  let arrived = 0;
+  for (const c of cons) {
+    const k = reduce ? 1 : easeOut((t - c.delay) / 1100);
+    if (k >= 1) arrived++;
+    ctx.globalAlpha = reduce ? 1 : easeOut((t - c.delay + 300) / 500);
+    glow(c.x, c.y - (P.y - py), 4 + c.r * 4, 'rgba(205,220,255,A)', 0.3);
+    dot(c.x, c.y - (P.y - py), c.r, '#e4ecff');
+    ctx.globalAlpha = 1;
+    line(c.x, c.y - (P.y - py), P.x, py, k, 'rgba(200,214,255,0.26)');
+  }
+
+  for (const u of userStars) {
+    const age = t - u.born;
+    const k = reduce ? 1 : easeOut(age / 1300);
+    const ux = u.x * W, uy = u.y * H;
+    if (!reduce && age < 900) glow(ux, uy, 26 * (1 - age / 900) + 6, 'rgba(170,140,255,A)', 0.5);
+    glow(ux, uy, 13, 'rgba(170,140,255,A)', 0.5);
+    dot(ux, uy, 2.6, '#ddd2ff');
+    line(ux, uy, P.x, py, k, 'rgba(170,140,255,0.4)');
+  }
+
+  const ignite = reduce ? 1 : easeOut((arrived / cons.length) * 1.2 + (t > 2600 ? 1 : 0));
+  const breathe = reduce ? 1 : 0.88 + 0.12 * Math.sin(t / 900);
+  glow(P.x, py, 70 * ignite * breathe, 'rgba(110,80,255,A)', 0.4);
+  glow(P.x, py, 24 * ignite, 'rgba(170,140,255,A)', 0.9);
+  ctx.globalAlpha = ignite;
+  ctx.strokeStyle = 'rgba(195,178,255,0.75)'; ctx.lineWidth = 1.2;
+  const sp = 26 * breathe;
+  ctx.beginPath(); ctx.moveTo(P.x - sp, py); ctx.lineTo(P.x + sp, py); ctx.moveTo(P.x, py - sp); ctx.lineTo(P.x, py + sp); ctx.stroke();
+  dot(P.x, py, 4, '#f1ecff');
+  ctx.globalAlpha = 1;
+
+  if (!reduce) {
+    if (!meteor && t > 6000 && Math.random() < 0.0016) {
+      meteor = { x: Math.random() * W * 0.7 + W * 0.2, y: Math.random() * H * 0.25, born: t };
+    }
+    if (meteor) {
+      const a = (t - meteor.born) / 900;
+      if (a > 1) meteor = null;
+      else {
+        const hx = meteor.x - a * 260, hy = meteor.y + a * 120;
+        const g = ctx.createLinearGradient(hx, hy, hx + 90, hy - 42);
+        g.addColorStop(0, `rgba(220,230,255,${0.8 * (1 - a)})`); g.addColorStop(1, 'rgba(220,230,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 90, hy - 42); ctx.stroke();
+      }
+    }
+  }
+}
+
+function frame(now) { draw(now); requestAnimationFrame(frame); }
+
+function addStar(x, y) {
+  const s = { x, y, born: performance.now() - t0 };
+  userStars.push(s);
+  if (userStars.length > 24) userStars.shift();
+  store.set('tv-stars', JSON.stringify(userStars.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) }))));
+  starsLeft = userStars.length;
+  const h = $('hint'); h.textContent = T[lang].hintLit; h.classList.add('lit');
+  if (reduce) draw(1e9);
+}
+canvas.addEventListener('click', e => addStar(e.clientX / W, e.clientY / H));
+$('hint').addEventListener('click', () => {
+  const left = Math.random() < 0.5;
+  addStar(left ? 0.06 + Math.random() * 0.22 : 0.72 + Math.random() * 0.22, 0.12 + Math.random() * 0.76);
+});
+
+let rz;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
+addEventListener('scroll', () => { if (reduce) draw(1e9); }, { passive: true });
+
+applyLang();
+document.fonts.ready.then(() => { layout(); if (!reduce) requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
