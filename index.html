@@ -605,8 +605,6 @@ function spawnMeteor(t) {
 
 /* ---------- Phone sensors: tilt moves the sky, a shake sends a shooting star ---------- */
 let tilt = { x: 0, y: 0 }, tiltT = { x: 0, y: 0 }, ang = { x: 0, y: 0 }, lastMotion = 0, lastShake = 0, sensorsAsked = false;
-// Open the site with ?debug to see what the phone reports (sensors, vibration).
-const DBG = /[?&]debug\b/.test(location.search) ? { m: 0, rot: 0, acc: 0, vib: '-', perm: '-' } : null;
 // The sky follows the gyroscope's rotation speed rather than tilt angles: angles misbehave
 // when the phone is held upright (gimbal lock), while rotation speed tracks real movement in
 // any pose. Stars stay put in the world as the phone turns, then ease back to centre.
@@ -615,9 +613,7 @@ function onMotion(e) {
   const dt = lastMotion ? Math.min((now - lastMotion) / 1000, 0.1) : 0;
   lastMotion = now;
   const r = e.rotationRate;
-  if (DBG) DBG.m++;
   if (r && r.beta != null && r.gamma != null && dt > 0) {
-    if (DBG) DBG.rot++;
     // Rotation about the device's x and y axes (deg/s), turned into screen axes.
     const a = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) * Math.PI / 180;
     const rx = Math.cos(a) * r.beta - Math.sin(a) * r.gamma;
@@ -633,7 +629,6 @@ function onMotion(e) {
   const m = e.acceleration;
   if (!m || m.x == null) return;
   const g = Math.hypot(m.x, m.y, m.z);
-  if (DBG) DBG.acc = Math.max(DBG.acc, g);
   if (g > 8 && now - lastShake > 1500) {
     lastShake = now; spawnMeteor(now - t0);
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
@@ -646,32 +641,11 @@ function askSensors() {
   sensorsAsked = true;
   const M = window.DeviceMotionEvent;
   if (M && typeof M.requestPermission === 'function') {
-    M.requestPermission().then(r => { if (DBG) DBG.perm = r; }).catch(e => { if (DBG) DBG.perm = 'error ' + e.name; });
+    M.requestPermission().catch(() => {});
   }
 }
 // Listen right away (Android); on iPhone events only arrive after the permission above.
 if (!reduce) listenSensors();
-if (DBG) {
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:50;padding:10px;font:12px/1.45 ui-monospace,monospace;color:#dce6ff;background:rgba(4,5,12,.9);border:1px solid rgba(220,230,255,.4);border-radius:10px;white-space:pre-wrap;word-break:break-all';
-  const pre = document.createElement('div');
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.textContent = 'test vibrate 300 ms';
-  btn.style.cssText = 'margin-top:8px;padding:10px 14px;font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:8px';
-  btn.addEventListener('click', () => { try { DBG.vib = 'button: ' + navigator.vibrate(300); } catch (e) { DBG.vib = 'button error ' + e.name; } });
-  box.append(pre, btn); document.body.appendChild(box);
-  const fmt = v => typeof v === 'number' ? v.toFixed(1) : String(v);
-  setInterval(() => {
-    pre.textContent = [
-      navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''),
-      'secure: ' + isSecureContext + '   reduced motion: ' + reduce,
-      'vibrate API: ' + (typeof navigator.vibrate) + '   last result: ' + DBG.vib,
-      'motion permission API: ' + (window.DeviceMotionEvent ? typeof DeviceMotionEvent.requestPermission : 'none') + '   asked: ' + sensorsAsked + '   result: ' + DBG.perm,
-      'motion events: ' + DBG.m + '   with gyro: ' + DBG.rot + '   max shake ' + fmt(DBG.acc) + ' (needs > 8)',
-      'turned: ' + fmt(ang.y) + '° right, ' + fmt(ang.x) + '° top-towards   sky: ' + fmt(tiltT.x) + ', ' + fmt(tiltT.y),
-    ].join('\n');
-  }, 250);
-}
 
 let last = 0;
 function frame(now) {
@@ -686,7 +660,7 @@ function addStar(x, y) {
   if (userStars.length > 24) userStars.shift();
   store.set('tv-stars', JSON.stringify(userStars.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) }))));
   starsLeft = userStars.length;
-  try { if (navigator.vibrate) { const v = navigator.vibrate(30); if (DBG) DBG.vib = String(v); } } catch (e) { if (DBG) DBG.vib = 'error ' + e.name; }
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
   const h = $('hint'); h.textContent = T[lang].hintLit; h.classList.add('lit');
   if (reduce) draw(1e9);
 }
