@@ -306,9 +306,9 @@ dialog button:hover { border-color: var(--ink); background: rgba(230, 234, 244, 
 <script>
 /* ---------- Settings: change these ---------- */
 const CONFIG = {
-  // When it begins, in each visitor's own local time. Month is 1-12.
-  // PLACEHOLDER: hour/minute are not confirmed yet (00:00 for now). The page never shows the time.
-  start: { year: 2026, month: 12, day: 31, hour: 0, minute: 0 },
+  // When it begins: one moment for everyone, given as a clock time plus its UTC offset
+  // (3 = Moscow, UTC+3). Month is 1-12. The page never shows the time, only the date.
+  start: { year: 2026, month: 12, day: 31, hour: 14, minute: 33, utcOffset: 3 },
   // For the hidden birthday note. Leave '' to skip.
   name: { ru: '', en: '' },  // e.g. { ru: 'Маша', en: 'Masha' }
   from: { ru: '', en: '' },  // e.g. { ru: '— от дяди Феди', en: '— from Uncle Fedya' }
@@ -372,7 +372,7 @@ const store = {
 };
 
 const C = CONFIG.start;
-const target = new Date(C.year, C.month - 1, C.day, C.hour, C.minute, 0);
+const target = new Date(Date.UTC(C.year, C.month - 1, C.day, C.hour - C.utcOffset, C.minute, 0));
 const $ = id => document.getElementById(id);
 let lang = store.get('tv-lang') || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en');
 if (!T[lang]) lang = 'ru';
@@ -424,10 +424,10 @@ function tick() {
 }
 (function loop() { if (tick()) setTimeout(loop, 1000 - (Date.now() % 1000) + 5); })();
 
-/* ---------- Calendar reminder (.ics, floating local time) ---------- */
+/* ---------- Calendar reminder (.ics, in UTC so every calendar shows its own local time) ---------- */
 $('remind').addEventListener('click', () => {
   const t = T[lang];
-  const f = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const end = new Date(target.getTime() + 60 * 60 * 1000);
   if (/Android/i.test(navigator.userAgent)) {
     const g = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
